@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>te amo</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;600&family=Cormorant+Garamond:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#050508;
+  --purpleSoft:#a855f7;
+  --text:#f4f4f5;
+  --muted:#9f9fb0;
+}
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:
+    radial-gradient(900px 600px at 50% -10%, #7c3aed22, transparent 60%),
+    var(--bg);
+  font-family:'Inter',sans-serif;
+  color:var(--text);
+}
+body.modal-open{ overflow:hidden; }
+
+/* MAIN */
+.container{ text-align:center; width:min(800px,90vw); }
+
+.title{
+  font-family:'Cinzel',serif;
+  font-size:clamp(48px,8vw,110px);
+  letter-spacing:8px;
+  margin:0 0 50px;
+  background:linear-gradient(90deg,#ffffff,var(--purpleSoft));
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+
+.sticker{
+  width:min(360px,80vw);
+  cursor:pointer;
+  transition:transform .2s ease, opacity .3s ease;
+  filter:drop-shadow(0 30px 60px #000);
+}
+.sticker:hover{ transform:scale(1.03); }
+
+.message{
+  margin-top:50px;
+  font-size:20px;
+  color:var(--muted);
+  min-height:40px;
+  opacity:0;
+  transition:opacity .4s ease;
+}
+.message.show{ opacity:1; }
+
+.footer{ margin-top:70px; font-size:12px; opacity:.4; letter-spacing:3px; }
+
+/* BOTÕES */
+.letter-btn{
+  position:fixed;
+  right:12px;
+  bottom:12px;
+  width:56px;
+  height:56px;
+  border-radius:14px;
+  border:1px solid #ffffff18;
+  background:#0f0c17;
+  box-shadow:0 18px 50px #00000080;
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+}
+.letter-icon{ width:34px; height:34px; object-fit:contain; }
+
+.camera-btn{
+  position:fixed;
+  left:12px;
+  bottom:12px;
+  width:56px;
+  height:56px;
+  border-radius:14px;
+  border:1px solid #ffffff18;
+  background:#0f0c17;
+  box-shadow:0 18px 50px #00000080;
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+}
+.camera-icon{ width:34px; height:34px; object-fit:contain; }
+
+/* MODAL */
+.modal{
+  position:fixed;
+  inset:0;
+  background:#000000c0;
+  display:none;
+  padding:40px 20px;
+  z-index:999;
+}
+.modal.show{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.modal-card{
+  width:min(720px,94vw);
+  max-height:calc(100vh - 80px);
+  margin:auto;
+  border-radius:10px;
+  background:
+    radial-gradient(900px 500px at 30% 0%, #a855f714, transparent 60%),
+    linear-gradient(180deg,#1a1622,#13101a);
+  box-shadow:0 45px 140px #000000cc;
+  overflow:hidden;
+}
+
+.modal-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:14px;
+  border-bottom:1px solid #ffffff12;
+}
+
+.modal-title{
+  font-size:14px;
+  color:#e9d5ff;
+  letter-spacing:1px;
+}
+
+.modal-close{
+  background:#0b0912;
+  color:#fff;
+  border:none;
+  padding:8px 12px;
+  cursor:pointer;
+  border-radius:10px;
+}
+
+.modal-body{
+  padding:30px 26px;
+  background:
+    radial-gradient(1200px 700px at 10% 10%, #ffffff06, transparent 55%),
+    linear-gradient(180deg,#171320,#12101a);
+  overflow:auto;
+  max-height:calc(100vh - 140px);
+  -webkit-overflow-scrolling:touch;
+}
+
+/* CARTA */
+.letter{
+  white-space:pre-wrap;
+  line-height:1.9;
+  font-size:19px;
+  color:#ece8f3;
+  font-family:'Cormorant Garamond',serif;
+}
+.signature{
+  margin-top:18px;
+  font-family:'Cormorant Garamond',serif;
+  font-size:16px;
+  color:#c8c1d6;
+}
+
+/* GALERIA */
+.gallery-actions{
+  display:flex;
+  gap:10px;
+  align-items:center;
+}
+
+.add-btn{
+  width:38px;
+  height:38px;
+  border-radius:12px;
+  border:1px solid #ffffff18;
+  background:#0b0912;
+  color:#e9d5ff;
+  font-size:22px;
+  line-height:1;
+  cursor:pointer;
+  display:grid;
+  place-items:center;
+}
+.add-btn:hover{ filter:brightness(1.1); }
+
+.status{
+  font-size:13px;
+  color:#c8c1d6;
+  opacity:.85;
+  margin-bottom:12px;
+}
+
+.gallery-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(130px, 1fr));
+  gap:12px;
+}
+
+/* thumb com remover */
+.thumb{
+  position:relative;
+  border-radius:12px;
+  overflow:hidden;
+}
+
+.thumb img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  aspect-ratio:1/1;
+  display:block;
+  cursor:pointer;
+  transition:transform .18s ease;
+  filter: drop-shadow(0 12px 24px #00000066);
+}
+.thumb img:hover{ transform:scale(1.03); }
+
+.remove-photo{
+  position:absolute;
+  top:8px;
+  right:8px;
+  width:30px;
+  height:30px;
+  border-radius:10px;
+  border:1px solid #ffffff22;
+  background:#00000080;
+  color:#fff;
+  cursor:pointer;
+  display:grid;
+  place-items:center;
+  font-size:16px;
+  line-height:1;
+  backdrop-filter: blur(6px);
+}
+.remove-photo:hover{ filter:brightness(1.1); }
+
+/* scrollbar */
+.modal-body::-webkit-scrollbar{ width:6px; }
+.modal-body::-webkit-scrollbar-thumb{
+  background:#7c3aed;
+  border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1 class="title">TE AMO</h1>
+
+  <img src="rengoku1.png" class="sticker" id="sticker" alt="rengoku">
+
+  <div class="message" id="msg">clique.</div>
+
+  <div class="footer">feito pra você</div>
+</div>
+
+<!-- câmera -->
+<button class="camera-btn" id="openGallery" aria-label="abrir galeria">
+  <img src="camera.png" class="camera-icon" alt="">
+</button>
+
+<!-- carta -->
+<button class="letter-btn" id="openLetter" aria-label="abrir carta">
+  <img src="carta.png" class="letter-icon" alt="">
+</button>
+
+<!-- MODAL CARTA -->
+<div class="modal" id="letterModal" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-label="carta">
+    <div class="modal-header">
+      <div class="modal-title">pra você</div>
+      <button class="modal-close" id="closeLetter" type="button">fechar</button>
+    </div>
+    <div class="modal-body">
+      <div class="letter">
+bruna, eu não sou muito bom com textos e tudo mais,
+mas eu sei o que eu sinto.
+
+eu gosto muito de passar meu tempo com você.
+gosto de ouvir sua voz.
+gosto de ouvir você cantar.
+e gosto de escutar suas piadas, até mesmo as mais sem graça.
+
+eu gosto muito de ter te escolhido como a mulher que eu quero levar pra vida
+(se tudo der certo, e eu espero que sim).
+
+eu te amo.
+amo sua companhia.
+amo quando você está feliz, porque a sua felicidade me faz ficar feliz em dobro.
+
+amo passar meu tempo com você.
+cada minuto do seu lado é especial pra mim.
+
+e se depender de mim, eu continuo escolhendo você, todos os dias.
+      </div>
+      <div class="signature">— patrick</div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL GALERIA -->
+<div class="modal" id="galleryModal" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-label="galeria">
+    <div class="modal-header">
+      <div class="modal-title">nós</div>
+
+      <div class="gallery-actions">
+        <input id="filePicker" type="file" accept="image/*" multiple hidden>
+        <button class="add-btn" id="addPhotos" type="button" aria-label="adicionar fotos">+</button>
+        <button class="modal-close" id="closeGallery" type="button">fechar</button>
+      </div>
+    </div>
+
+    <div class="modal-body">
+      <div class="status" id="galleryStatus">carregando…</div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </div>
+  </div>
+</div>
+
+<audio id="music" loop>
+  <source src="bg.mp3" type="audio/mpeg">
+</audio>
+
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const SUPABASE_URL = "https://tisrbktsvnsrfoigbmkv.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_ynS1rcRO820bOlBcigAJoQ_Z8FZJ2Xd";
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const BUCKET = "fotos";
+
+/* ===== seu JS original ===== */
+const mensagens = [
+  "eu escolheria você em qualquer universo.",
+  "você é minha paz.",
+  "fica comigo.",
+  "eu tenho orgulho de você.",
+  "você é meu lugar favorito.",
+  "eu me sinto bem só de estar perto de você.",
+  "eu admiro a mulher que você é.",
+  "eu me sinto sortudo por ter você.",
+  "sua risada é uma das minhas coisas preferidas.",
+  "eu gosto quando você fala dos seus sonhos.",
+  "eu gosto de dividir minha vida com você.",
+  "você me faz querer ser melhor.",
+  "eu gosto do nosso silêncio também.",
+  "eu escolheria você de novo.",
+  "você é minha certeza.",
+  "com você, tudo fica mais leve.",
+  "eu gosto da gente."
+];
+
+const sticker = document.getElementById("sticker");
+const msg = document.getElementById("msg");
+const music = document.getElementById("music");
+
+let trocado = false;
+let musicStarted = false;
+
+sticker.addEventListener("click", async () => {
+  if(!trocado){
+    sticker.style.opacity = 0;
+    setTimeout(() => {
+      sticker.src = "rengoku2.png";
+      sticker.style.opacity = 1;
+    }, 200);
+    trocado = true;
+  }
+
+  const m = mensagens[Math.floor(Math.random()*mensagens.length)];
+  msg.textContent = m;
+  msg.classList.add("show");
+
+  if(!musicStarted){
+    try{ await music.play(); musicStarted = true; } catch(e){}
+  }
+});
+
+/* MODAIS */
+const letterModal = document.getElementById("letterModal");
+const galleryModal = document.getElementById("galleryModal");
+
+function openModal(modal){
+  modal.classList.add("show");
+  modal.setAttribute("aria-hidden","false");
+  document.body.classList.add("modal-open");
+}
+function closeModal(modal){
+  modal.classList.remove("show");
+  modal.setAttribute("aria-hidden","true");
+  if(!letterModal.classList.contains("show") && !galleryModal.classList.contains("show")){
+    document.body.classList.remove("modal-open");
+  }
+}
+
+document.getElementById("openLetter").onclick = () => openModal(letterModal);
+document.getElementById("closeLetter").onclick = () => closeModal(letterModal);
+letterModal.onclick = (e) => { if(e.target === letterModal) closeModal(letterModal); };
+
+document.getElementById("openGallery").onclick = () => { openModal(galleryModal); loadGallery(); };
+document.getElementById("closeGallery").onclick = () => closeModal(galleryModal);
+galleryModal.onclick = (e) => { if(e.target === galleryModal) closeModal(galleryModal); };
+
+document.addEventListener("keydown", (e) => {
+  if(e.key === "Escape"){
+    if(letterModal.classList.contains("show")) closeModal(letterModal);
+    if(galleryModal.classList.contains("show")) closeModal(galleryModal);
+  }
+});
+
+/* ===== GALERIA Supabase: upload + listar + remover ===== */
+const addBtn = document.getElementById("addPhotos");
+const filePicker = document.getElementById("filePicker");
+const galleryGrid = document.getElementById("galleryGrid");
+const galleryStatus = document.getElementById("galleryStatus");
+
+function setStatus(t){ galleryStatus.textContent = t; }
+
+function extFromFile(file){
+  const name = file.name || "";
+  const dot = name.lastIndexOf(".");
+  if(dot >= 0) return name.slice(dot+1).toLowerCase();
+  // fallback por mime
+  const m = (file.type || "").toLowerCase();
+  if(m.includes("jpeg")) return "jpg";
+  if(m.includes("png")) return "png";
+  if(m.includes("webp")) return "webp";
+  return "jpg";
+}
+
+function makeSafeName(s){
+  return (s || "foto").replace(/[^\w.\-]+/g, "_");
+}
+
+function createThumb({ id, url, path }){
+  const wrap = document.createElement("div");
+  wrap.className = "thumb";
+
+  const img = document.createElement("img");
+  img.alt = "";
+  img.src = url;
+
+  const rm = document.createElement("button");
+  rm.className = "remove-photo";
+  rm.type = "button";
+  rm.textContent = "✕";
+  rm.setAttribute("aria-label","remover foto");
+
+  rm.onclick = async (e) => {
+    e.stopPropagation();
+    const ok = confirm("Remover essa foto da galeria?");
+    if(!ok) return;
+
+    setStatus("removendo…");
+    rm.disabled = true;
+
+    // 1) remove do storage
+    const { error: e1 } = await supabase.storage.from(BUCKET).remove([path]);
+    if(e1){
+      console.error(e1);
+      alert("Erro ao remover do Storage. Veja o console.");
+      rm.disabled = false;
+      setStatus("erro ao remover");
+      return;
+    }
+
+    // 2) remove da tabela
+    const { error: e2 } = await supabase.from("photos").delete().eq("id", id);
+    if(e2){
+      console.error(e2);
+      alert("Removeu do Storage, mas falhou ao remover do banco. Veja o console.");
+    }
+
+    wrap.remove();
+    await refreshCount();
+    setStatus("pronto 💜");
+  };
+
+  wrap.appendChild(img);
+  wrap.appendChild(rm);
+  return wrap;
+}
+
+async function refreshCount(){
+  const { count, error } = await supabase
+    .from("photos")
+    .select("*", { count: "exact", head: true });
+  if(!error) setStatus(`${count ?? 0} foto(s)`);
+}
+
+async function loadGallery(){
+  setStatus("carregando…");
+  galleryGrid.innerHTML = "";
+
+  const { data, error } = await supabase
+    .from("photos")
+    .select("id, path, created_at")
+    .order("created_at", { ascending: true });
+
+  if(error){
+    console.error(error);
+    setStatus("erro ao carregar (ver console)");
+    return;
+  }
+
+  if(!data || data.length === 0){
+    setStatus("sem fotos ainda. clica no + 💜");
+    return;
+  }
+
+  for(const row of data){
+    const { data: pub } = supabase.storage.from(BUCKET).getPublicUrl(row.path);
+    galleryGrid.appendChild(createThumb({ id: row.id, url: pub.publicUrl, path: row.path }));
+  }
+
+  setStatus(`${data.length} foto(s)`);
+}
+
+addBtn.addEventListener("click", () => filePicker.click());
+
+filePicker.addEventListener("change", async () => {
+  const files = Array.from(filePicker.files || []);
+  if(!files.length) return;
+
+  addBtn.disabled = true;
+  setStatus("enviando…");
+
+  for(const file of files){
+    if(!file.type.startsWith("image/")) continue;
+
+    const ext = extFromFile(file);
+    const safe = makeSafeName(file.name);
+    const path = `uploads/${Date.now()}_${Math.random().toString(16).slice(2)}_${safe}.${ext}`;
+
+    // 1) upload
+    const { error: upErr } = await supabase.storage
+      .from(BUCKET)
+      .upload(path, file, { upsert: false, contentType: file.type || undefined });
+
+    if(upErr){
+      console.error(upErr);
+      alert("Erro no upload. Veja o console.");
+      continue;
+    }
+
+    // 2) grava no banco
+    const { error: insErr } = await supabase.from("photos").insert({ path });
+    if(insErr){
+      console.error(insErr);
+      alert("Upload ok, mas falhou salvar no banco. Veja o console.");
+      // opcional: remover do storage se quiser “rollback”
+    }
+  }
+
+  filePicker.value = "";
+  addBtn.disabled = false;
+
+  await loadGallery();
+  setStatus("pronto 💜");
+});
+
+// carrega ao abrir a página (se quiser)
+// loadGallery();
+</script>
+
+</body>
+</html>
